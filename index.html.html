@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funny Love Quest for GF! 🎮❤️</title>
+    <style>
+        /* CSS for Game Theme - Fun & Colorful */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', cursive; /* Funny font! */
+            background: linear-gradient(45deg, #ff9a9e, #fecfef, #fecfef, #ff9a9e);
+            background-size: 400% 400%;
+            animation: bgShift 8s ease infinite;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            overflow: hidden;
+        }
+
+        @keyframes bgShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .game-container {
+            text-align: center;
+            max-width: 90%;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #ff4757;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        #gameArea {
+            width: 100%;
+            height: 400px;
+            background: #fff;
+            border: 5px solid #ff69b4;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .heroine {
+            position: absolute;
+            bottom: 20px;
+            left: 50px;
+            font-size: 3em;
+            transition: left 0.3s;
+            z-index: 5;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 2em;
+            color: #ff69b4;
+            animation: fall 5s linear infinite;
+            cursor: pointer;
+        }
+
+        .obstacle {
+            position: absolute;
+            font-size: 2em;
+            color: #ff4757;
+            animation: fall 4s linear infinite;
+            z-index: 3;
+        }
+
+        @keyframes fall {
+            0% { top: -50px; transform: rotate(0deg); }
+            100% { top: 450px; transform: rotate(360deg); }
+        }
+
+        .score {
+            font-size: 2em;
+            color: #ff4757;
+            margin: 10px;
+        }
+
+        button {
+            background: #ff69b4;
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.3s;
+            font-family: inherit;
+        }
+
+        button:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .level-info {
+            font-size: 1.5em;
+            color: #666;
+            margin: 10px;
+            animation: wiggle 1s infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(2deg); }
+            75% { transform: rotate(-2deg); }
+        }
+
+        .start-screen, .end-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 20;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .start-screen h2, .end-screen h2 {
+            color: #fff;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .start-screen p {
+            color: #fff;
+            font-size: 1.2em;
+            text-align: center;
+            max-width: 80%;
+        }
+
+        /* Funny Dancing Emojis on Win */
+        .celebration {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4em;
+            animation: dance 1s infinite;
+            z-index: 25;
+            display: none;
+        }
+
+        @keyframes dance {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            25% { transform: translate(-50%, -50%) rotate(90deg); }
+            50% { transform: translate(-50%, -50%) rotate(180deg); }
+            75% { transform: translate(-50%, -50%) rotate(270deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Start Screen -->
+    <div id="startScreen" class="start-screen">
+        <h2>Welcome to Funny Love Quest, GF! 🎮💖</h2>
+        <p>Hey love, yeh game tere liye! Tu heroine hai – hearts collect kar, funny obstacles se bach (jaise boring meetings 😂). Har level complete kar to pyaar milega! Ready? Click Start! 😜</p>
+        <button onclick="startGame()">Start Adventure! 🚀</button>
+    </div>
+
+    <!-- Game Area -->
+    <div class="game-container">
+        <h1>Love Quest Level <span id="level">1</span> 🕹️</h1>
+        <div class="level-info" id="levelInfo">Click hearts to collect love points! Avoid red stuff! 😂</div>
+        <div id="gameArea">
+            <div id="heroine" class="heroine">👩‍❤️‍💋‍👨</div> <!-- Heroine emoji -->
+        </div>
+        <div class="score">Score: <span id="score">0</span> ❤️ | Lives: <span id="lives">3</span> 💙</div>
+        <button id="jumpBtn" onclick="jumpHeroine()">Jump Left/Right! 🏃‍♀️</button>
+        <button onclick="pauseGame()">Pause 😂</button>
+    </div>
+
+    <!-- End Screen -->
+    <div id="endScreen" class="end-screen">
+        <h2>Game Over! But Love Wins! 🎉</h2>
+        <p id="endMessage">Tumne <span id="finalScore">0</span> hearts jeete! GF, yeh game jaise humari life – funny, mazedaar, aur full of love! 😍🍕</p>
+        <button onclick="restartGame()">Play Again? 🔄</button>
+    </div>
+
+    <!-- Celebration -->
+    <div id="celebration" class="celebration">🎊💃❤️🕺🎉</div>
+
+    <script>
+        // JavaScript for Game Logic - Fun & Funny!
+
+        let score = 0;
+        let lives = 3;
+        let level = 1;
+        let gameRunning = false;
+        let gameInterval;
+        let heroinePos = 50; // Starting position %
+        const gfName = 'GF'; // Change to her name, e.g., 'Priya'
+
+        const gameArea = document.getElementById('gameArea');
+        const heroine = document.getElementById('heroine');
+        const scoreEl = document.getElementById('score');
+        const livesEl = document.getElementById('lives');
+        const levelEl = document.getElementById('level');
+        const levelInfoEl = document.getElementById('levelInfo');
+
+        // Start Game
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            gameRunning = true;
+            score = 0;
+            lives = 3;
+            level = 1;
+            updateDisplay();
+            levelInfoEl.innerHTML = `Level ${level}: Collect hearts! Avoid "Boring Ex" 😂`;
+            gameLoop();
+        }
+
+        // Jump Heroine (Funny movement)
+        function jumpHeroine() {
+            if (!gameRunning) return;
+            heroinePos += Math.random() > 0.5 ? 20 : -20;
+            heroinePos = Math.max(10, Math.min(90, heroinePos)); // Boundaries
+            heroine.style.left = heroinePos + '%';
+            // Funny sound effect (alert for humor)
+            if (Math.random() > 0.8) alert("Whee! Jumping like in love! 🐰");
+        }
+
+        // Game Loop - Spawn Items
+        function gameLoop() {
+            gameInterval = setInterval(() => {
+                if (!gameRunning) return;
+
+                // Spawn Hearts (Good - Collect for score)
+                if (Math.random() < 0.4) {
+                    const heart = document.createElement('div');
+                    heart.innerHTML = '❤️';
+                    heart.className = 'heart';
+                    heart.style.left = Math.random() * 90 + '%';
+                    heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                    gameArea.appendChild(heart);
+                    heart.onclick = () => {
+                        score += 10;
+                        heart.remove();
+                        updateDisplay();
+                        funnyAlert("Yay! Heart collected! +10 love points! 💕");
+                        if (score % 50 === 0) nextLevel();
+                    };
+                }
+
+                // Spawn Obstacles (Bad - Lose life, funny ones)
+                if (Math.random() < 0.2) {
+                    const obsEmojis = ['😴', '📱', '🍕', '🤖']; // Boring, phone, pizza distraction, robot ex 😂
+                    const obstacle = document.createElement('div');
+                    obstacle.innerHTML = obsEmojis[Math.floor(Math.random() * obsEmojis.length)];
+                    obstacle.className = 'obstacle';
+                    obstacle.style.left = Math.random() * 90 + '%';
+                    obstacle.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    gameArea.appendChild(obstacle);
+                    obstacle.onclick = () => { // If click obstacle by mistake
+                        lives--;
+                        obstacle.remove();
+                        updateDisplay();
+                        funnyAlert("Oops! Distraction hit! -1 life 😂 But I still love you!");
+                        if (lives <= 0) endGame();
+                    };
+                }
+
+                // Check collisions (simple: if pos close)
+                const items = document.querySelectorAll('.heart, .obstacle');
+                items.forEach(item => {
+                    const itemLeft = parseFloat(item.style.left);
+                    if (Math.abs(itemLeft - heroinePos) < 15) { // Collision
+                        if (item.className === 'heart') {
+                            item.remove();
+                            score += 5; // Auto collect if near
+                            updateDisplay();
+                        } else {
+                            item.remove();
+                            lives--;
+                            updateDisplay();
+                            funnyAlert("Bump! Funny obstacle! 😂");
+                            if (lives <= 0) endGame();
+                        }
+                    }
+                });
+
+                // Clean up old items
+                const oldItems = document.querySelectorAll('.heart, .obstacle');
+                oldItems.forEach(item => {
+                    if (parseFloat(item.style.top || '0') > 450) item.remove();
+                });
+
+            }, 1000); // Spawn every second
+        }
+
+        // Next Level
+        function nextLevel() {
+            level++;
+            levelEl.innerHTML = level;
+            clearInterval(gameInterval);
+            // Funny level messages
+            const levelMessages = [
+                "Level 2: More hearts, less pizza distractions! 🍕🚫",
+                "Level 3: Ex-bots incoming! Dodge like a pro! 🤖😜",
+                "Level 4: Super love mode! Collect all! 🌟"
+            ];
+            levelInfoEl.innerHTML = levelMessages[level - 2] || `Level ${level}: You're a love boss! 👑`;
+            setTimeout(() => gameLoop(), 2000); // Restart loop
+            funnyAlert(`Level Up! ${gfName}, tu amazing hai! 🎉`);
+        }
+
+        // End Game
+        function endGame() {
+            gameRunning = false;
+            clearInterval(gameInterval);
+            document.getElementById('finalScore').innerHTML = score;
+            let message = `Tumne ${score} love points jeete! ${gfName}, real life mein bhi tu winner hai. I love you... even if you lost to pizza! 😂❤️`;
+            if (score > 100) message += " High score! You're my game queen! 👸";
+            document.getElementById('endMessage').innerHTML = message;
+            document.getElementById('endScreen').style.display = 'flex';
+            if (score > 50) showCelebration();
+        }
+
+        // Funny Alert (Instead of boring alert)
+        function funnyAlert(msg) {
+            // Use alert for simplicity, but make it fun
+            setTimeout(() => alert(`🎮 ${msg} 🎮`), 100);
+        }
+
+        // Celebration Dance
+        function showCelebration() {
+            const celeb = document.getElementById('celebration');
+            celeb.style.display = 'block';
+            setTimeout(() => celeb.style.display = 'none', 5000);
+        }
+
+        // Pause Game
+        function pauseGame() {
+            gameRunning = !gameRunning;
+            if (gameRunning) {
+                gameLoop();
+                alert("Game resumed! Keep playing, love! 😘");
+            } else {
+                alert("Paused! Take a break... like our dates! ☕😂");
+            }
+        }
+
+        // Restart
+        function restartGame() {
+            document.getElementById('endScreen').style.display = 'none';
+            startGame();
+        }
+
+        // Update Display
+        function updateDisplay() {
+            scoreEl.innerHTML = score;
+            livesEl.innerHTML = lives;
+        }
+
+        // Auto-start show start screen
+        window.onload = function() {
+            document.getElementById('startScreen').style.display = 'flex';
+            // Keyboard support for fun (arrow keys to move)
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') heroinePos = Math.max(10, heroinePos - 10);
+                if (e.key === 'ArrowRight') heroinePos = Math.min(90, heroinePos + 10);
+                heroine.style.left = heroinePos + '%';
+            });
+        };
+    </script>
+</body>
+</html>
